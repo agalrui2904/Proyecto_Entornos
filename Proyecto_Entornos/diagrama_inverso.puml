@@ -1,0 +1,114 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+title DevStudio S.L. - Generado desde bytecode (ingeniería inversa)
+abstract class Empleado {
+  # idEmpleado : java.lang.String
+  # nombre : java.lang.String
+  # tarifaHora : double
+  # disponible : boolean
+  + Empleado(arg0 : String, arg1 : String, arg2 : double, arg3 : boolean)
+  + setTarifaHora(arg0 : double) : void
+  + isDisponible() : boolean
+  + calcularCosteJornada(arg0 : int) : double
+  + puedeAsignarseAProyecto(arg0 : int) : boolean
+  + setIdEmpleado(arg0 : String) : void
+  + getIdEmpleado() : java.lang.String
+  + getTarifaHora() : double
+  + setDisponible(arg0 : boolean) : void
+  + mostrarFicha() : void
+  + setNombre(arg0 : String) : void
+  + getNombre() : java.lang.String
+}
+class DesarrolladorJunior {
+  - tutorAsignado : DesarrolladorSenior
+  - proyectoAsignado : ProyectoSoftware
+  + DesarrolladorJunior(arg0 : String, arg1 : String, arg2 : double, arg3 : boolean, arg4 : DesarrolladorSenior)
+  + puedeAsignarseAProyecto(arg0 : int) : boolean
+  + mostrarFicha() : void
+  + desvincularProyecto() : void
+  ~ asignarProyecto(arg0 : ProyectoSoftware) : void
+  + getTutorAsignado() : DesarrolladorSenior
+  + setTutorAsignado(arg0 : DesarrolladorSenior) : void
+  + getProyectoAsignado() : ProyectoSoftware
+}
+class DesarrolladorSenior {
+  - plusEspecialidad : double
+  - listaProyectos : ArrayList<ProyectoSoftware>
+  + DesarrolladorSenior(arg0 : String, arg1 : String, arg2 : double, arg3 : boolean, arg4 : double)
+  + calcularCosteJornada(arg0 : int) : double
+  + puedeAsignarseAProyecto(arg0 : int) : boolean
+  + mostrarFicha() : void
+  + getListaProyectos() : ArrayList<ProyectoSoftware>
+  + setPlusEspecialidad(arg0 : double) : void
+  + agregarProyecto(arg0 : ProyectoSoftware) : void
+  + quitarProyecto(arg0 : ProyectoSoftware) : void
+  + getPlusEspecialidad() : double
+}
+class ProjectManager {
+  - plusGestion : double
+  - listaProyectosLiderados : ArrayList<ProyectoSoftware>
+  + ProjectManager(arg0 : String, arg1 : String, arg2 : double, arg3 : boolean, arg4 : double)
+  + puedeAsignarseAProyecto(arg0 : int) : boolean
+  + mostrarFicha() : void
+  + setPlusGestion(arg0 : double) : void
+  + getListaProyectosLiderados() : ArrayList<ProyectoSoftware>
+  + agregarProyectoLiderado(arg0 : ProyectoSoftware) : void
+  + aprobarPresupuesto() : void
+  + evaluarRiesgoProyecto() : void
+  + getPlusGestion() : double
+  + quitarProyectoLiderado(arg0 : ProyectoSoftware) : void
+}
+class ProyectoSoftware {
+  - nombreProyecto : java.lang.String
+  - cliente : java.lang.String
+  - presupuestoMaximo : double
+  - managerResponsable : ProjectManager
+  - equipoTrabajo : ArrayList<Empleado>
+  - listaTareas : ArrayList<Tarea>
+  + ProyectoSoftware(arg0 : String, arg1 : String, arg2 : double, arg3 : ProjectManager)
+  + getCliente() : java.lang.String
+  + getPresupuestoMaximo() : double
+  + agregarTarea(arg0 : Tarea) : void
+  + calcularCosteTotal() : double
+  + calcularProgreso() : double
+  + generarInforme() : void
+  + agregarEmpleado(arg0 : Empleado) : boolean
+  + getManagerResponsable() : ProjectManager
+  + quitarEmpleado(arg0 : Empleado) : void
+  + getEquipoTrabajo() : ArrayList<Empleado>
+  + getListaTareas() : ArrayList<Tarea>
+  + getNombreProyecto() : java.lang.String
+}
+class Tarea {
+  - codigo : java.lang.String
+  - descripcion : java.lang.String
+  - horasEstimadas : int
+  - horasReales : int
+  - estado : EstadoTarea
+  - empleadoAsignado : Empleado
+  + Tarea(arg0 : String, arg1 : String, arg2 : int)
+  + getCodigo() : java.lang.String
+  + getEstado() : EstadoTarea
+  + calcularCosteTarea() : double
+  + imputarHoras(arg0 : int) : void
+  + asignarEmpleado(arg0 : Empleado) : void
+  + getHorasReales() : int
+  + getEmpleadoAsignado() : Empleado
+  + getDescripcion() : java.lang.String
+  + getHorasEstimadas() : int
+}
+enum EstadoTarea {
+  PENDIENTE
+  EN_PROCESO
+  FINALIZADA
+}
+Empleado <|-- DesarrolladorJunior
+Empleado <|-- DesarrolladorSenior
+Empleado <|-- ProjectManager
+ProyectoSoftware "1" o-- "0..*" Empleado : equipoTrabajo
+ProyectoSoftware "1" *-- "0..*" Tarea : listaTareas
+ProyectoSoftware "1" --> "1" ProjectManager : managerResponsable
+Tarea "0..*" --> "0..1" Empleado : empleadoAsignado
+DesarrolladorJunior "0..*" --> "0..1" DesarrolladorSenior : tutorAsignado
+@enduml

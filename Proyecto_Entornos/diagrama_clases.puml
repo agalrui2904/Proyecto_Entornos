@@ -1,0 +1,119 @@
+@startuml 
+package "devstudio" {
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+title DevStudio S.L. - Diseño inicial (ingeniería directa)
+
+abstract class Empleado {
+  # idEmpleado : String
+  # nombre : String
+  # tarifaHora : double
+  # disponible : boolean
+  + Empleado(idEmpleado : String, nombre : String, tarifaHora : double, disponible : boolean)
+  + getIdEmpleado() : String
+  + setIdEmpleado(id : String) : void
+  + getNombre() : String
+  + setNombre(nombre : String) : void
+  + getTarifaHora() : double
+  + setTarifaHora(tarifa : double) : void
+  + isDisponible() : boolean
+  + setDisponible(disponible : boolean) : void
+  + calcularCosteJornada(horas : int) : double
+  {abstract} + mostrarFicha() : void
+  {abstract} + puedeAsignarseAProyecto(proyectosActuales : int) : boolean
+}
+class DesarrolladorJunior {
+  - tutorAsignado : DesarrolladorSenior
+  - proyectoAsignado : ProyectoSoftware
+  + DesarrolladorJunior(idEmpleado : String, nombre : String, tarifaHora : double, disponible : boolean, tutorAsignado : DesarrolladorSenior)
+  + getTutorAsignado() : DesarrolladorSenior
+  + setTutorAsignado(tutor : DesarrolladorSenior) : void
+  + getProyectoAsignado() : ProyectoSoftware
+  + asignarProyecto(proyecto : ProyectoSoftware) : void
+  + desvincularProyecto() : void
+  + puedeAsignarseAProyecto(proyectosActuales : int) : boolean
+  + mostrarFicha() : void
+}
+class DesarrolladorSenior {
+  + DesarrolladorSenior(idEmpleado : String, nombre : String, tarifaHora : double, disponible : boolean, plusEspecialidad : double)
+  - plusEspecialidad : double
+  - listaProyectos : ArrayList<ProyectoSoftware>
+  + getPlusEspecialidad() : double
+  + setPlusEspecialidad(plus : double) : void
+  + getListaProyectos() : ArrayList<ProyectoSoftware>
+  + agregarProyecto(proyecto : ProyectoSoftware) : void
+  + quitarProyecto(proyecto : ProyectoSoftware) : void
+  + calcularCosteJornada(horas : int) : double
+  + puedeAsignarseAProyecto(proyectosActuales : int) : boolean
+  + mostrarFicha() : void
+}
+class ProjectManager {
+  + ProjectManager(idEmpleado : String, nombre : String, tarifaHora : double, disponible : boolean, plusGestion : double)
+  - plusGestion : double
+  - listaProyectosLiderados : ArrayList<ProyectoSoftware>
+  + getPlusGestion() : double
+  + setPlusGestion(plus : double) : void
+  + getListaProyectosLiderados() : ArrayList<ProyectoSoftware>
+  + agregarProyectoLiderado(proyecto : ProyectoSoftware) : void
+  + quitarProyectoLiderado(proyecto : ProyectoSoftware) : void
+  + aprobarPresupuesto() : void
+  + evaluarRiesgoProyecto() : void
+  + puedeAsignarseAProyecto(proyectosActuales : int) : boolean
+  + mostrarFicha() : void
+}
+class ProyectoSoftware {
+  + ProyectoSoftware(nombreProyecto : String, cliente : String, presupuestoMaximo : double, managerResponsable : ProjectManager)
+  - nombreProyecto : String
+  - cliente : String
+  - presupuestoMaximo : double
+  - managerResponsable : ProjectManager
+  - equipoTrabajo : ArrayList<Empleado>
+  - listaTareas : ArrayList<Tarea>
+  + agregarEmpleado(emp : Empleado) : boolean
+  + quitarEmpleado(emp : Empleado) : void
+  + agregarTarea(tarea : Tarea) : void
+  + calcularCosteTotal() : double
+  + calcularProgreso() : double
+  + generarInforme() : void
+}
+class Tarea {
+  + Tarea(codigo : String, descripcion : String, horasEstimadas : int)
+  - codigo : String
+  - descripcion : String
+  - horasEstimadas : int
+  - horasReales : int
+  - estado : EstadoTarea
+  - empleadoAsignado : Empleado
+  + imputarHoras(horas : int) : void
+  + asignarEmpleado(emp : Empleado) : void
+  + calcularCosteTarea() : double
+}
+enum EstadoTarea {
+  PENDIENTE
+  EN_PROCESO
+  FINALIZADA
+}
+Empleado <|-- DesarrolladorJunior
+Empleado <|-- DesarrolladorSenior
+Empleado <|-- ProjectManager
+ProyectoSoftware "1" o-- "0..*" Empleado : equipo de trabajo
+ProyectoSoftware "1" *-- "0..*" Tarea : tareas
+ProyectoSoftware "1" --> "1" ProjectManager : manager responsable
+Tarea "0..*" --> "0..1" Empleado : empleado asignado
+DesarrolladorJunior "0..*" --> "0..1" DesarrolladorSenior : tutoría
+note right of DesarrolladorJunior
+  Solo puede tener un proyecto activo.
+  Para entrar en otro debe desvincularse
+  del anterior.
+end note
+note right of DesarrolladorSenior
+  Puede estar en varios proyectos.
+  Su coste por hora incluye tarifa base
+  más plus de especialidad.
+end note
+note right of ProjectManager
+  Puede liderar varios proyectos.
+end note
+}
+@enduml
